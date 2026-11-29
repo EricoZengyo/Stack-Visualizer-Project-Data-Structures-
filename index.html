@@ -3,87 +3,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stack Data Structure Visualizer</title>
+  <meta name="description" content="Explore last-in, first-out with an interactive stack of plates.">
+  <title>Stack Visualizer</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="header">
-    <h1>Stack Visualizer</h1>
-    <p class="subtitle">Last-In, First-Out (LIFO) — visualized as a vertical stack of numbered plates</p>
+    <h1>Stack Visualizer<span aria-hidden="true">.</span></h1>
+    <p class="subtitle">Last in, first out. Add a plate, then watch which one leaves.</p>
   </header>
 
   <main class="container">
-    <!-- Controls Panel -->
-    <section class="controls-card">
-      <div class="control-row">
-        <!-- Button #3: Push -->
-        <div class="control-group">
-          <label>Add to Top</label>
-          <button id="push-btn" class="btn btn-primary">Push Plate</button>
+    <div class="workspace">
+      <section class="stack-panel" aria-labelledby="stack-heading">
+        <div class="section-header">
+          <h2 id="stack-heading">Your stack</h2>
+          <span class="capacity">Demo capacity · 8 plates</span>
         </div>
 
-        <!-- Button #1: Pop -->
-        <div class="control-group">
-          <label>Remove Top</label>
-          <button id="pop-btn" class="btn btn-secondary">Pop Top Plate</button>
+        <div class="stage">
+          <div class="stack-well empty" id="main-stack" role="list" aria-label="Plates, from bottom to top">
+            <!-- JavaScript adds plates here. The last child is the top plate. -->
+          </div>
+          <div class="stack-base" aria-hidden="true"></div>
         </div>
 
-        <!-- Button #2: Remove Specific Plate -->
-        <div class="control-group">
-          <label for="remove-input">Remove Specific #</label>
+        <dl class="stats">
+          <div><dt>Size</dt><dd id="stat-size">0</dd></div>
+          <div><dt>Top plate</dt><dd id="stat-top">None</dd></div>
+          <div><dt>Push / pop calls</dt><dd id="stat-ops">0</dd></div>
+        </dl>
+      </section>
+
+      <section class="controls-card" aria-labelledby="controls-heading">
+        <h2 id="controls-heading">Try an operation</h2>
+        <p class="section-description">Each push or pop acts on the top plate.</p>
+
+        <div class="primary-actions">
+          <button id="push-btn" class="btn btn-primary">Push plate <span aria-hidden="true">+</span></button>
+          <button id="pop-btn" class="btn btn-secondary">Pop top <span aria-hidden="true">−</span></button>
+        </div>
+
+        <div class="remove-section">
+          <h3>Reach a plate below the top</h3>
+          <p id="remove-help">Pop every plate above your selection, then pop the selected plate too.</p>
+          <label for="remove-input">Plate number</label>
           <div class="input-action">
-            <input type="number" id="remove-input" placeholder="Index #" min="0" max="7">
-            <button id="remove-btn" class="btn btn-danger">Remove Plate</button>
+            <input type="number" id="remove-input" placeholder="1–8" min="1" max="8" step="1" aria-describedby="remove-help">
+            <button id="remove-btn" class="btn btn-outline">Pop through plate</button>
           </div>
         </div>
-      </div>
 
-      <div class="toolbar">
         <div class="speed-control">
-          <label for="speed-slider">Speed:</label>
-          <span class="speed-edge">Slow</span>
+          <div class="label-row">
+            <label for="speed-slider">Animation speed</label>
+            <output id="speed-label" for="speed-slider">6/10</output>
+          </div>
           <input type="range" id="speed-slider" min="1" max="10" step="1" value="6">
-          <span class="speed-edge">Fast</span>
-          <span id="speed-label" class="speed-value">6/10</span>
+          <div class="speed-edges" aria-hidden="true"><span>Slow</span><span>Fast</span></div>
         </div>
 
-        <div class="stats">
-          <span>Size: <strong id="stat-size">0</strong> / 8</span>
-          <span>Top: <strong id="stat-top">None</strong></span>
-          <span>Operations (push/pop): <strong id="stat-ops">0</strong></span>
+        <div id="status-bar" class="status-bar" role="status" aria-live="polite" aria-atomic="true">
+          Stack is empty. Push a plate to begin.
         </div>
-
-        <button id="reset-btn" class="btn btn-outline">Reset</button>
-      </div>
-    </section>
-
-    <!-- Live Status Message -->
-    <div id="status-bar" class="status-bar">
-      Stack is empty. Click <strong>Push Plate</strong> to add plates.
+        <button id="reset-btn" class="btn btn-reset">Reset stack</button>
+      </section>
+      <section class="log-card" aria-labelledby="log-heading">
+        <div class="section-header">
+          <h2 id="log-heading">Operation log</h2>
+          <button id="clear-log-btn" class="btn-link">Clear log</button>
+        </div>
+        <p class="log-caption">Newest operation first</p>
+        <ul id="log-list" class="log-list" tabindex="0" aria-label="Operation history"></ul>
+      </section>
     </div>
-
-    <!-- Visualization Area (Main Stack Only) -->
-    <section class="stage">
-      <div class="stack-panel">
-        <div class="stack-header">
-          <h2>Main Stack</h2>
-          <span class="badge">LIFO</span>
-        </div>
-        <div class="stack-well" id="main-stack">
-          <!-- Plates are rendered here by script.js -->
-        </div>
-        <div class="stack-base"></div>
-      </div>
-    </section>
-
-    <!-- Step Log -->
-    <section class="log-card">
-      <div class="log-header">
-        <h3>Operation Log</h3>
-        <button id="clear-log-btn" class="btn-link">Clear</button>
-      </div>
-      <ul id="log-list" class="log-list"></ul>
-    </section>
   </main>
 
   <script src="script.js"></script>

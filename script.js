@@ -25,6 +25,7 @@ function sleep(ms) {
 
 function getDelay() {
   const speed = Number(speedSlider.value);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
   return 1150 - speed * 100;
 }
 
@@ -38,6 +39,7 @@ function setControlsDisabled(disabled) {
   popBtn.disabled = disabled;
   removeBtn.disabled = disabled;
   resetBtn.disabled = disabled;
+  removeInput.disabled = disabled;
 }
 
 function setStatus(message, type = "") {
@@ -57,61 +59,91 @@ function updateStats() {
   statOpsEl.textContent = operationCount;
 }
 
-// Render the Main Stack as plate divs
-function renderStack(highlightTopClass = "") {
-  mainStackEl.innerHTML = "";
+// Keep existing elements so only the plate being added or removed moves.
+function renderStack() {
+  while (mainStackEl.children.length > mainStack.length) {
+    mainStackEl.lastElementChild.remove();
+  }
   mainStackEl.classList.toggle("empty", mainStack.length === 0);
 
   mainStack.forEach((value, index) => {
-    const plate = document.createElement("div");
-    plate.className = "plate";
-    plate.textContent = `${value}`;
+    let plate = mainStackEl.children[index];
+    if (!plate) {
+      plate = document.createElement("div");
+      plate.className = "plate";
+      plate.setAttribute("role", "listitem");
 
-    const isTop = index === mainStack.length - 1;
-    if (isTop) {
-      plate.classList.add("top-plate");
-      if (highlightTopClass) {
-        plate.classList.add(highlightTopClass);
-      }
+      const number = document.createElement("span");
+      number.className = "plate-number";
+      number.textContent = value;
+      plate.appendChild(number);
+
+      const marker = document.createElement("span");
+      marker.className = "top-marker";
+      marker.textContent = "TOP";
+      marker.setAttribute("aria-hidden", "true");
+      plate.appendChild(marker);
+      mainStackEl.appendChild(plate);
     }
 
-    mainStackEl.appendChild(plate);
+    const isTop = index === mainStack.length - 1;
+    plate.classList.toggle("top-plate", isTop);
+    plate.style.zIndex = index;
+    plate.setAttribute("aria-label", `Plate ${value}${isTop ? ", top of stack" : ""}`);
   });
 
   updateStats();
 }
 
-function handlePush() {
+async function animatePlate(plate, className, duration) {
+  plate.style.setProperty("--animation-duration", `${duration}ms`);
+  plate.classList.add(className);
+  try {
+    // Wait for the actual CSS animation, including reduced-motion overrides.
+    await Promise.all(plate.getAnimations().map((animation) => animation.finished));
+  } finally {
+    plate.classList.remove(className);
+  }
+}
+
+async function handlePush() {
   if (isAnimating) return;
 
   if (mainStack.length >= MAX_SIZE) {
-    setStatus(`Stack Overflow! Maximum capacity is ${MAX_SIZE} plates.`, "error");
+    setStatus(`Stack overflow. This demo has a capacity of ${MAX_SIZE} plates. Pop a plate to make room.`, "error");
     return;
   }
 
-  const indexValue = mainStack.length;
-  mainStack.push(indexValue);
-  operationCount++;
-  renderStack();
-  setStatus(`push(${indexValue}): Added plate ${indexValue} to the top of the stack.`, "success");
-  addLog(`stack.push(${indexValue})`);
+  setControlsDisabled(true);
+  try {
+    const plateNumber = mainStack.length + 1;
+    mainStack.push(plateNumber);
+    operationCount++;
+    renderStack();
+    setStatus(`push(${plateNumber}): Added plate ${plateNumber} to the top.`, "success");
+    addLog(`stack.push(${plateNumber})`);
+    await animatePlate(mainStackEl.lastElementChild, "entering", getDelay());
+  } finally {
+    setControlsDisabled(false);
+  }
 }
 
 async function popTopAnimated(highlightClass) {
   const topPlateEl = mainStackEl.lastElementChild;
   const removedValue = mainStack[mainStack.length - 1];
+  const duration = getDelay();
 
-  if (topPlateEl) {
-    topPlateEl.classList.add(highlightClass);
-    await sleep(getDelay() * 0.65);
-    topPlateEl.classList.add("popping");
-    await sleep(200);
+  topPlateEl.classList.add(highlightClass);
+  try {
+    await sleep(duration * 0.4);
+    await animatePlate(topPlateEl, "popping", duration * 0.6);
+    mainStack.pop();
+    operationCount++;
+    renderStack();
+    return removedValue;
+  } finally {
+    topPlateEl.classList.remove(highlightClass);
   }
-
-  mainStack.pop();
-  operationCount++;
-  renderStack();
-  return removedValue;
 }
 
 async function handlePop() {
@@ -124,11 +156,13 @@ async function handlePop() {
 
   setControlsDisabled(true);
 
-  const removedValue = await popTopAnimated("highlight-target");
-  setStatus(`pop(): Removed top plate ${removedValue}.`);
-  addLog(`stack.pop() -> ${removedValue}`);
-
-  setControlsDisabled(false);
+  try {
+    const removedValue = await popTopAnimated("highlight-target");
+    setStatus(`pop(): Removed top plate ${removedValue}.`);
+    addLog(`stack.pop() -> ${removedValue}`);
+  } finally {
+    setControlsDisabled(false);
+  }
 }
 
 async function handleRemoveSpecific() {
@@ -136,7 +170,7 @@ async function handleRemoveSpecific() {
 
   const raw = removeInput.value.trim();
   if (raw === "") {
-    setStatus("Enter a plate index to remove.", "error");
+    setStatus("Enter the plate number to pop through.", "error");
     return;
   }
 
@@ -152,39 +186,40 @@ async function handleRemoveSpecific() {
   }
 
   if (!mainStack.includes(target)) {
-    setStatus(`Plate ${target} is not in the stack (valid indices: 0 to ${mainStack.length - 1}).`, "error");
+    setStatus(`Plate ${target} is not in the stack (available plate numbers: 1 to ${mainStack.length}).`, "error");
     return;
   }
 
   setControlsDisabled(true);
   removeInput.value = "";
 
-  let popsUsed = 0;
-  setStatus(`Removing plate ${target} by popping from the top...`);
+  try {
+    let popsUsed = 0;
+    const removedPlates = [];
 
-  while (mainStack.length > 0) {
-    const topValue = mainStack[mainStack.length - 1];
-    const isTarget = topValue === target;
+    while (mainStack.length > 0) {
+      const topValue = mainStack[mainStack.length - 1];
+      const isTarget = topValue === target;
 
-    if (isTarget) {
-      setStatus(`Reached plate ${target}! Calling pop() to remove it.`);
-    } else {
-      setStatus(`Plate ${topValue} is above ${target}. Calling pop()...`);
+      if (isTarget) {
+        setStatus(`Reached plate ${target}. Popping the selected plate now.`);
+      } else {
+        setStatus(`Plate ${topValue} is above ${target}. Popping ${topValue} first.`);
+      }
+
+      const popped = await popTopAnimated(isTarget ? "highlight-target" : "highlight-pop");
+      removedPlates.push(popped);
+      popsUsed++;
+      addLog(`stack.pop() -> ${popped}${isTarget ? " (selected plate)" : ""}`);
+
+      if (isTarget) break;
+      await sleep(getDelay() * 0.35);
     }
 
-    const popped = await popTopAnimated(isTarget ? "highlight-target" : "highlight-pop");
-    popsUsed++;
-    addLog(`stack.pop() -> ${popped}${isTarget ? " (target removed)" : ""}`);
-
-    if (isTarget) {
-      break;
-    }
-
-    await sleep(getDelay() * 0.35);
+    setStatus(`Popped ${removedPlates.join(", ")} using ${popsUsed} pop() call${popsUsed === 1 ? "" : "s"}.`, "success");
+  } finally {
+    setControlsDisabled(false);
   }
-
-  setStatus(`Removed plate ${target} using ${popsUsed} pop() call${popsUsed === 1 ? "" : "s"}.`, "success");
-  setControlsDisabled(false);
 }
 
 function resetDemo() {
@@ -194,7 +229,7 @@ function resetDemo() {
   operationCount = 0;
   logListEl.innerHTML = "";
   renderStack();
-  setStatus("Stack is empty. Click Push Plate to add plates.");
+  setStatus("Stack is empty. Push a plate to begin.");
   addLog("Reset stack (empty)");
 }
 
