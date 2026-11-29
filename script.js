@@ -116,12 +116,12 @@ async function handlePush() {
 
   setControlsDisabled(true);
   try {
-    const indexValue = mainStack.length;
-    mainStack.push(indexValue);
+    const plateNumber = mainStack.length + 1;
+    mainStack.push(plateNumber);
     operationCount++;
     renderStack();
-    setStatus(`push(${indexValue}): Added plate ${indexValue} to the top.`, "success");
-    addLog(`stack.push(${indexValue})`);
+    setStatus(`push(${plateNumber}): Added plate ${plateNumber} to the top.`, "success");
+    addLog(`stack.push(${plateNumber})`);
     await animatePlate(mainStackEl.lastElementChild, "entering", getDelay());
   } finally {
     setControlsDisabled(false);
@@ -186,7 +186,7 @@ async function handleRemoveSpecific() {
   }
 
   if (!mainStack.includes(target)) {
-    setStatus(`Plate ${target} is not in the stack (available plate numbers: 0 to ${mainStack.length - 1}).`, "error");
+    setStatus(`Plate ${target} is not in the stack (available plate numbers: 1 to ${mainStack.length}).`, "error");
     return;
   }
 
