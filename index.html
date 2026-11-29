@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stack Data Structure Visualizer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <h1>Stack Visualizer</h1>
+    <p class="subtitle">Last-In, First-Out (LIFO) — visualized as a vertical stack of numbered plates</p>
+  </header>
+
+  <main class="container">
+    <!-- Controls Panel -->
+    <section class="controls-card">
+      <div class="control-row">
+        <!-- Button #3: Push -->
+        <div class="control-group">
+          <label>Add to Top</label>
+          <button id="push-btn" class="btn btn-primary">Push Plate</button>
+        </div>
+
+        <!-- Button #1: Pop -->
+        <div class="control-group">
+          <label>Remove Top</label>
+          <button id="pop-btn" class="btn btn-secondary">Pop Top Plate</button>
+        </div>
+
+        <!-- Button #2: Remove Specific Plate -->
+        <div class="control-group">
+          <label for="remove-input">Remove Specific #</label>
+          <div class="input-action">
+            <input type="number" id="remove-input" placeholder="Index #" min="0" max="7">
+            <button id="remove-btn" class="btn btn-danger">Remove Plate</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="speed-control">
+          <label for="speed-slider">Speed:</label>
+          <span class="speed-edge">Slow</span>
+          <input type="range" id="speed-slider" min="1" max="10" step="1" value="6">
+          <span class="speed-edge">Fast</span>
+          <span id="speed-label" class="speed-value">6/10</span>
+        </div>
+
+        <div class="stats">
+          <span>Size: <strong id="stat-size">0</strong> / 8</span>
+          <span>Top: <strong id="stat-top">None</strong></span>
+          <span>Operations (push/pop): <strong id="stat-ops">0</strong></span>
+        </div>
+
+        <button id="reset-btn" class="btn btn-outline">Reset</button>
+      </div>
+    </section>
+
+    <!-- Live Status Message -->
+    <div id="status-bar" class="status-bar">
+      Stack is empty. Click <strong>Push Plate</strong> to add plates.
+    </div>
+
+    <!-- Visualization Area (Main Stack Only) -->
+    <section class="stage">
+      <div class="stack-panel">
+        <div class="stack-header">
+          <h2>Main Stack</h2>
+          <span class="badge">LIFO</span>
+        </div>
+        <div class="stack-well" id="main-stack">
+          <!-- Plates are rendered here by script.js -->
+        </div>
+        <div class="stack-base"></div>
+      </div>
+    </section>
+
+    <!-- Step Log -->
+    <section class="log-card">
+      <div class="log-header">
+        <h3>Operation Log</h3>
+        <button id="clear-log-btn" class="btn-link">Clear</button>
+      </div>
+      <ul id="log-list" class="log-list"></ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
