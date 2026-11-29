@@ -68,16 +68,15 @@
         </div>
         <button id="reset-btn" class="btn btn-reset">Reset stack</button>
       </section>
+      <section class="log-card" aria-labelledby="log-heading">
+        <div class="section-header">
+          <h2 id="log-heading">Operation log</h2>
+          <button id="clear-log-btn" class="btn-link">Clear log</button>
+        </div>
+        <p class="log-caption">Newest operation first</p>
+        <ul id="log-list" class="log-list" tabindex="0" aria-label="Operation history"></ul>
+      </section>
     </div>
-
-    <section class="log-card" aria-labelledby="log-heading">
-      <div class="section-header">
-        <h2 id="log-heading">Operation log</h2>
-        <button id="clear-log-btn" class="btn-link">Clear log</button>
-      </div>
-      <p class="log-caption">Newest operation first</p>
-      <ul id="log-list" class="log-list" tabindex="0" aria-label="Operation history"></ul>
-    </section>
   </main>
 
   <script src="script.js"></script>
