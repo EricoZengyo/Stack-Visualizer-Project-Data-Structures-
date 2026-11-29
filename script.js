@@ -1,36 +1,28 @@
-// Stack Visualizer - Simple Vanilla JS Prototype
-
 const MAX_SIZE = 8;
 
 let mainStack = [];
 let operationCount = 0;
 let isAnimating = false;
 
-// DOM Elements
 const mainStackEl = document.getElementById("main-stack");
 const statusBarEl = document.getElementById("status-bar");
 const logListEl = document.getElementById("log-list");
-
 const removeInput = document.getElementById("remove-input");
 const speedSlider = document.getElementById("speed-slider");
 const speedLabel = document.getElementById("speed-label");
-
 const pushBtn = document.getElementById("push-btn");
 const popBtn = document.getElementById("pop-btn");
 const removeBtn = document.getElementById("remove-btn");
 const resetBtn = document.getElementById("reset-btn");
 const clearLogBtn = document.getElementById("clear-log-btn");
-
 const statSizeEl = document.getElementById("stat-size");
 const statTopEl = document.getElementById("stat-top");
 const statOpsEl = document.getElementById("stat-ops");
 
-// Pause helper for step-by-step animations
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Slider 1 (slowest: 1050ms) to 10 (fastest: 150ms)
 function getDelay() {
   const speed = Number(speedSlider.value);
   return 1150 - speed * 100;
@@ -89,7 +81,6 @@ function renderStack(highlightTopClass = "") {
   updateStats();
 }
 
-// Button #3: Push a new plate using its current stack index (0, 1, 2, ...)
 function handlePush() {
   if (isAnimating) return;
 
@@ -106,7 +97,6 @@ function handlePush() {
   addLog(`stack.push(${indexValue})`);
 }
 
-// Helper to animate popping the top plate once
 async function popTopAnimated(highlightClass) {
   const topPlateEl = mainStackEl.lastElementChild;
   const removedValue = mainStack[mainStack.length - 1];
@@ -124,7 +114,6 @@ async function popTopAnimated(highlightClass) {
   return removedValue;
 }
 
-// Button #1: Pop the top plate from the stack
 async function handlePop() {
   if (isAnimating) return;
 
@@ -142,7 +131,6 @@ async function handlePop() {
   setControlsDisabled(false);
 }
 
-// Button #2: Remove a specific plate by calling pop() until it is removed
 async function handleRemoveSpecific() {
   if (isAnimating) return;
 
@@ -199,7 +187,6 @@ async function handleRemoveSpecific() {
   setControlsDisabled(false);
 }
 
-// Reset to an empty stack
 function resetDemo() {
   if (isAnimating) return;
 
@@ -211,7 +198,6 @@ function resetDemo() {
   addLog("Reset stack (empty)");
 }
 
-// Event Listeners
 pushBtn.addEventListener("click", handlePush);
 popBtn.addEventListener("click", handlePop);
 removeBtn.addEventListener("click", handleRemoveSpecific);
@@ -225,6 +211,5 @@ removeInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") handleRemoveSpecific();
 });
 
-// Initialize
 updateSpeedLabel();
 resetDemo();
