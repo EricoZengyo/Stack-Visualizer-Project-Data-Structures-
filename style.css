@@ -193,7 +193,7 @@ h3 { font-size: 1rem; font-weight: 650; }
 .btn-link { border: 0; padding: 8px 0 8px 12px; min-height: 44px; background: transparent; color: var(--accent); font-size: 0.875rem; }
 .btn-link:hover { text-decoration: underline; }
 .log-caption { margin-top: -3px; }
-.log-list { margin: 12px 0 0; padding: 0; list-style: none; height: 360px; flex: 1; min-height: 0; overflow-y: auto; font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.875rem; }
+.log-list { margin: 12px 0 0; padding: 0; list-style: none; max-height: 360px; flex: 1; min-height: 0; overflow-y: auto; font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.875rem; }
 .log-list li:first-child { background: #edf3f6; color: var(--accent-dark); font-weight: 600; }
 .log-list li { padding: 9px 8px; border-top: 1px solid #edf1f3; overflow-wrap: anywhere; }
 .log-list:empty::after { content: "Your next operation will appear here."; font-family: "Avenir Next", "Segoe UI", sans-serif; color: var(--muted); }
