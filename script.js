@@ -57,6 +57,15 @@ function updateStats() {
   statSizeEl.textContent = mainStack.length;
   statTopEl.textContent = mainStack.length > 0 ? mainStack[mainStack.length - 1] : "None";
   statOpsEl.textContent = operationCount;
+
+  const size = mainStack.length;
+  if (size === 0) {
+    removeInput.placeholder = "Empty";
+    removeInput.removeAttribute("max");
+  } else {
+    removeInput.placeholder = size === 1 ? "1" : `1–${size}`;
+    removeInput.max = String(size);
+  }
 }
 
 // Keep existing elements so only the plate being added or removed moves.
